@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrainCircuit, Puzzle, Blocks } from 'lucide-react';
+import { BrainCircuit, Puzzle, Blocks, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const games = [
     {
@@ -26,13 +27,21 @@ const games = [
 export default function GamesPage() {
     return (
         <div className="space-y-6">
-            <header className="space-y-2">
-                <h1 className="text-3xl md:text-4xl font-headline font-bold text-primary">
-                    Learning Games
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                    Have fun while you learn! Choose a game to start.
-                </p>
+            <header className="space-y-2 flex justify-between items-start">
+                <div>
+                    <h1 className="text-3xl md:text-4xl font-headline font-bold text-primary">
+                        Learning Games
+                    </h1>
+                    <p className="text-muted-foreground text-lg">
+                        Have fun while you learn! Choose a game to start.
+                    </p>
+                </div>
+                 <Link href="/" passHref>
+                  <Button variant="ghost" size="icon">
+                    <X className="h-6 w-6" />
+                    <span className="sr-only">Close</span>
+                  </Button>
+                </Link>
             </header>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {games.map(game => (
