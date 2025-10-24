@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -15,13 +16,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle, XCircle, Lightbulb } from "lucide-react";
 
 type Puzzle = {
   scrambled: string;
   original: string;
   meaning: string;
 };
+
+type CorrectState = 'correct' | 'incorrect' | 'revealed';
 
 const shuffleArray = (array: any[]) => [...array].sort(() => Math.random() - 0.5);
 
@@ -38,7 +41,7 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
   const [puzzles, setPuzzles] = useState<Puzzle[]>([]);
   const [currentPuzzleIndex, setCurrentPuzzleIndex] = useState(0);
   const [guess, setGuess] = useState("");
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [isCorrect, setIsCorrect] = useState<CorrectState | null>(null);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
 
@@ -62,10 +65,15 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
     if (isCorrect !== null) return;
 
     const isMatch = guess.trim().toLowerCase() === puzzles[currentPuzzleIndex].original.toLowerCase();
-    setIsCorrect(isMatch);
+    setIsCorrect(isMatch ? 'correct' : 'incorrect');
     if (isMatch) {
       setScore(s => s + 1);
     }
+  };
+
+  const handleLearn = () => {
+    if (isCorrect !== null) return;
+    setIsCorrect('revealed');
   };
 
   const handleNext = () => {
@@ -106,35 +114,50 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
           <p className="text-muted-foreground italic">Hint: {currentPuzzle.meaning}</p>
         </div>
 
-        <form onSubmit={handleGuess} className="flex items-center gap-2 max-w-sm mx-auto">
-          <Input
-            value={guess}
-            onChange={(e) => setGuess(e.target.value)}
-            placeholder="Your answer..."
-            disabled={isCorrect !== null}
-            className="text-center text-lg h-12"
-            autoFocus
-          />
-          <Button type="submit" disabled={isCorrect !== null || !guess}>
+        <form onSubmit={handleGuess} className="flex items-start justify-center gap-2 max-w-sm mx-auto">
+          <div className="flex-1">
+            <Input
+              value={guess}
+              onChange={(e) => setGuess(e.target.value)}
+              placeholder="Your answer..."
+              disabled={isCorrect !== null}
+              className="text-center text-lg h-12"
+              autoFocus
+            />
+          </div>
+          <Button type="submit" disabled={isCorrect !== null || !guess} className="h-12">
             Check
+          </Button>
+          <Button type="button" variant="outline" onClick={handleLearn} disabled={isCorrect !== null} className="h-12">
+            <Lightbulb className="w-4 h-4 mr-2" />
+            Learn
           </Button>
         </form>
         
         {isCorrect !== null && (
           <div className="mt-6 flex flex-col items-center text-center">
-            {isCorrect ? (
+            {isCorrect === 'correct' && (
               <div className="flex flex-col items-center gap-2">
                 <p className="text-lg font-semibold text-primary flex items-center gap-2">
                   <CheckCircle /> Correct!
                 </p>
                 <p className="text-muted-foreground">The word was "{currentPuzzle.original}".</p>
               </div>
-            ) : (
+            )}
+            {isCorrect === 'incorrect' && (
               <div className="flex flex-col items-center gap-2">
                 <p className="text-lg font-semibold text-destructive flex items-center gap-2">
                   <XCircle /> Not quite.
                 </p>
                 <p className="text-muted-foreground">The correct word was "{currentPuzzle.original}".</p>
+              </div>
+            )}
+            {isCorrect === 'revealed' && (
+               <div className="flex flex-col items-center gap-2">
+                <p className="text-lg font-semibold text-accent-foreground flex items-center gap-2">
+                  <Lightbulb /> Here's the answer!
+                </p>
+                <p className="text-muted-foreground">The word was "{currentPuzzle.original}".</p>
               </div>
             )}
             <Button onClick={handleNext} className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90">
