@@ -1,6 +1,6 @@
-# LinguaBoost
+# Word Wise
 
-This is a Next.js application called LinguaBoost, designed to help users improve their language skills.
+This is a Next.js application called Word Wise, designed to help users improve their language skills.
 
 ## Core Features
 

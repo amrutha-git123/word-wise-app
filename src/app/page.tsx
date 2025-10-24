@@ -29,7 +29,7 @@ export default function Home() {
     <div className="flex flex-col gap-8">
       <header className="space-y-2">
         <h1 className="text-3xl md:text-4xl font-headline font-bold text-primary">
-          Welcome to LinguaBoost!
+          Welcome to Word Wise!
         </h1>
         <p className="text-muted-foreground text-lg">
           Your journey to language mastery starts here. Let's get started!

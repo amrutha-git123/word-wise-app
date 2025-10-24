@@ -24,7 +24,7 @@ export function Logo({ className }: { className?: string }) {
           fill="hsl(var(--primary-foreground))"
           textAnchor="middle"
         >
-          L
+          W
         </text>
       </g>
     </svg>

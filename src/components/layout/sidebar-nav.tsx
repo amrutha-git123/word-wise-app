@@ -33,7 +33,7 @@ export function SidebarNav() {
         <Link href="/" className="flex items-center gap-2">
           <Logo className="w-8 h-8" />
           <h1 className="text-xl font-headline font-semibold text-primary">
-            LinguaBoost
+            Word Wise
           </h1>
         </Link>
       </SidebarHeader>

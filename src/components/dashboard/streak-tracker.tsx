@@ -25,7 +25,7 @@ export function StreakTracker() {
   useEffect(() => {
     setIsClient(true);
     try {
-      const storedData = localStorage.getItem("linguaBoostStreak");
+      const storedData = localStorage.getItem("wordWiseStreak");
       const today = new Date();
       
       if (storedData) {
@@ -36,13 +36,13 @@ export function StreakTracker() {
           const newStreak = count + 1;
           setStreak(newStreak);
           localStorage.setItem(
-            "linguaBoostStreak",
+            "wordWiseStreak",
             JSON.stringify({ date: today.toISOString(), count: newStreak })
           );
         } else if (!isSameDay(lastVisit, today)) {
           setStreak(1);
           localStorage.setItem(
-            "linguaBoostStreak",
+            "wordWiseStreak",
             JSON.stringify({ date: today.toISOString(), count: 1 })
           );
         } else {
@@ -51,7 +51,7 @@ export function StreakTracker() {
       } else {
         setStreak(1);
         localStorage.setItem(
-          "linguaBoostStreak",
+          "wordWiseStreak",
           JSON.stringify({ date: today.toISOString(), count: 1 })
         );
       }

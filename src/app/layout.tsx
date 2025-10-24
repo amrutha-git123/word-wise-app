@@ -5,8 +5,8 @@ import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'LinguaBoost - Master Any Language',
-  description: 'Learn vocabulary, practice with AI, and sound like a native speaker with LinguaBoost.',
+  title: 'Word Wise - Master Any Language',
+  description: 'Learn vocabulary, practice with AI, and sound like a native speaker with Word Wise.',
 };
 
 export default function RootLayout({
