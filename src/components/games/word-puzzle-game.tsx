@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { type VocabularyWord } from "@/lib/vocabulary";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -17,11 +17,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CheckCircle, XCircle, Lightbulb } from "lucide-react";
+import { getAudio } from "@/app/conversation/actions";
+import { useToast } from "@/hooks/use-toast";
+import { PronunciationButton } from "../common/pronunciation-button";
 
 type Puzzle = {
   scrambled: string;
   original: string;
   meaning: string;
+  usage: string;
 };
 
 type CorrectState = 'correct' | 'incorrect' | 'revealed';
@@ -44,13 +48,17 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
   const [isCorrect, setIsCorrect] = useState<CorrectState | null>(null);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const audioRef = useState<HTMLAudioElement | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const generatePuzzles = () => {
-      const newPuzzles = words.map(({ word, meaning }) => ({
+      const newPuzzles = words.map(({ word, meaning, usage }) => ({
         scrambled: scrambleWord(word),
         original: word,
         meaning,
+        usage,
       }));
       setPuzzles(shuffleArray(newPuzzles));
     };
@@ -59,6 +67,40 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
       generatePuzzles();
     }
   }, [words]);
+
+  const handlePlayAudio = async (text: string) => {
+    if (isAudioPlaying) {
+      return;
+    }
+    setIsAudioPlaying(true);
+    try {
+      const result = await getAudio(text);
+      if (result.success && result.data?.media) {
+        const newAudio = new Audio(result.data.media);
+        audioRef.current = newAudio;
+        newAudio.play();
+        newAudio.onended = () => {
+          setIsAudioPlaying(false);
+          audioRef.current = null;
+        };
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Audio Error',
+          description: result.error,
+        });
+        setIsAudioPlaying(false);
+      }
+    } catch (error) {
+      console.error('Error playing audio:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not play pronunciation.',
+      });
+      setIsAudioPlaying(false);
+    }
+  };
 
   const handleGuess = (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,25 +156,27 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
           <p className="text-muted-foreground italic">Hint: {currentPuzzle.meaning}</p>
         </div>
 
-        <form onSubmit={handleGuess} className="flex items-start justify-center gap-2 max-w-sm mx-auto">
-          <div className="flex-1">
-            <Input
-              value={guess}
-              onChange={(e) => setGuess(e.target.value)}
-              placeholder="Your answer..."
-              disabled={isCorrect !== null}
-              className="text-center text-lg h-12"
-              autoFocus
-            />
-          </div>
-          <Button type="submit" disabled={isCorrect !== null || !guess} className="h-12">
-            Check
-          </Button>
-          <Button type="button" variant="outline" onClick={handleLearn} disabled={isCorrect !== null} className="h-12">
-            <Lightbulb className="w-4 h-4 mr-2" />
-            Learn
-          </Button>
-        </form>
+        {!isCorrect && (
+          <form onSubmit={handleGuess} className="flex items-start justify-center gap-2 max-w-sm mx-auto">
+            <div className="flex-1">
+              <Input
+                value={guess}
+                onChange={(e) => setGuess(e.target.value)}
+                placeholder="Your answer..."
+                disabled={isCorrect !== null}
+                className="text-center text-lg h-12"
+                autoFocus
+              />
+            </div>
+            <Button type="submit" disabled={isCorrect !== null || !guess} className="h-12">
+              Check
+            </Button>
+            <Button type="button" variant="outline" onClick={handleLearn} disabled={isCorrect !== null} className="h-12">
+              <Lightbulb className="w-4 h-4 mr-2" />
+              Learn
+            </Button>
+          </form>
+        )}
         
         {isCorrect !== null && (
           <div className="mt-6 flex flex-col items-center text-center">
@@ -141,7 +185,6 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
                 <p className="text-lg font-semibold text-primary flex items-center gap-2">
                   <CheckCircle /> Correct!
                 </p>
-                <p className="text-muted-foreground">The word was "{currentPuzzle.original}".</p>
               </div>
             )}
             {isCorrect === 'incorrect' && (
@@ -149,7 +192,6 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
                 <p className="text-lg font-semibold text-destructive flex items-center gap-2">
                   <XCircle /> Not quite.
                 </p>
-                <p className="text-muted-foreground">The correct word was "{currentPuzzle.original}".</p>
               </div>
             )}
             {isCorrect === 'revealed' && (
@@ -157,9 +199,27 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
                 <p className="text-lg font-semibold text-accent-foreground flex items-center gap-2">
                   <Lightbulb /> Here's the answer!
                 </p>
-                <p className="text-muted-foreground">The word was "{currentPuzzle.original}".</p>
               </div>
             )}
+
+            <Card className="mt-4 max-w-md w-full text-left">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <span>{currentPuzzle.original}</span>
+                   <PronunciationButton
+                    onClick={() => handlePlayAudio(currentPuzzle.original)}
+                    isPlaying={isAudioPlaying}
+                  />
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <p className="text-muted-foreground">{currentPuzzle.meaning}</p>
+                  <p className="italic">"{currentPuzzle.usage}"</p>
+                </div>
+              </CardContent>
+            </Card>
+
             <Button onClick={handleNext} className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90">
               {currentPuzzleIndex < puzzles.length - 1 ? "Next Word" : "Finish Game"}
             </Button>
