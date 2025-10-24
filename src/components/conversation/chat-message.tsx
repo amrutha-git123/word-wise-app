@@ -26,9 +26,11 @@ export type Message = {
 type ChatMessageProps = {
   message: Message;
   onImprove: (content: string) => void;
+  onPlayAudio: (text: string) => void;
+  isAudioPlaying: boolean;
 };
 
-export function ChatMessage({ message, onImprove }: ChatMessageProps) {
+export function ChatMessage({ message, onImprove, onPlayAudio, isAudioPlaying }: ChatMessageProps) {
   const { role, content, improvement } = message;
   const isUser = role === "user";
 
@@ -54,7 +56,12 @@ export function ChatMessage({ message, onImprove }: ChatMessageProps) {
       >
         <div className="flex items-center gap-1">
             <p className="whitespace-pre-wrap">{content}</p>
-            {!isUser && <PronunciationButton text={content} />}
+            {!isUser && (
+              <PronunciationButton
+                onClick={() => onPlayAudio(content)}
+                isPlaying={isAudioPlaying}
+              />
+            )}
         </div>
         {isUser && (
             <div className="flex justify-end -mb-1 -mr-1">

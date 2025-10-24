@@ -41,12 +41,13 @@ export function ChatInterface() {
   const [topic, setTopic] = useState(topics[0]);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const recognitionRef = useRef<any>(null);
 
 
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const viewport = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
@@ -81,7 +82,7 @@ export function ChatInterface() {
         content: result.data.chatbotResponse,
       };
       setMessages((prev) => [...prev, botMessage]);
-      playAudio(result.data.chatbotResponse);
+      handlePlayAudio(result.data.chatbotResponse);
     } else {
       toast({
         variant: "destructive",
@@ -92,18 +93,32 @@ export function ChatInterface() {
     }
   };
 
-  const playAudio = async (text: string) => {
+  const handlePlayAudio = async (text: string) => {
+    if (isAudioPlaying) {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setIsAudioPlaying(false);
+      return;
+    }
+  
+    setIsAudioPlaying(true);
     try {
       const result = await getAudio(text);
       if (result.success && result.data?.media) {
-        const audio = new Audio(result.data.media);
-        audio.play();
+        const newAudio = new Audio(result.data.media);
+        audioRef.current = newAudio;
+        newAudio.play();
+        newAudio.onended = () => {
+          setIsAudioPlaying(false);
+          audioRef.current = null;
+        };
       } else {
         toast({
           variant: 'destructive',
           title: 'Audio Error',
           description: result.error,
         });
+        setIsAudioPlaying(false);
       }
     } catch (error) {
       console.error('Error playing audio:', error);
@@ -112,6 +127,7 @@ export function ChatInterface() {
         title: 'Error',
         description: 'Could not play pronunciation.',
       });
+      setIsAudioPlaying(false);
     }
   };
   
@@ -244,7 +260,13 @@ export function ChatInterface() {
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         <div className="space-y-4">
           {messages.map((message) => (
-            <ChatMessage key={message.id} message={message} onImprove={handleImprovementRequest} />
+            <ChatMessage 
+              key={message.id} 
+              message={message} 
+              onImprove={handleImprovementRequest}
+              onPlayAudio={handlePlayAudio}
+              isAudioPlaying={isAudioPlaying}
+            />
           ))}
           {isBotTyping && (
              <div className="flex items-start gap-3">
