@@ -5,6 +5,7 @@ export function Logo({ className }: { className?: string }) {
       viewBox="0 0 100 100"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
+      data-version="2"
     >
       <g>
         <path
