@@ -4,9 +4,7 @@
 import { vocabulary, type VocabularyWord } from "@/lib/vocabulary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lightbulb } from "lucide-react";
-import { PronunciationButton } from "../common/pronunciation-button";
 import { useEffect, useState } from "react";
-import { usePronunciation } from "@/hooks/use-pronunciation";
 
 function getWordForDay(): VocabularyWord {
   // This ensures the same word is shown for the entire day for all users.
@@ -16,7 +14,6 @@ function getWordForDay(): VocabularyWord {
 
 export function WordOfTheDay() {
   const [word, setWord] = useState<VocabularyWord | null>(null);
-  const { playAudio, isAudioPlaying, playingText } = usePronunciation();
 
   useEffect(() => {
     // This is now safe because we are in a client component.
@@ -45,12 +42,9 @@ export function WordOfTheDay() {
         <Lightbulb className="h-5 w-5 text-accent" />
       </CardHeader>
       <CardContent>
-        <div className="flex items-center gap-2">
+        <div className="flex items-baseline gap-2">
           <h3 className="text-2xl font-bold font-headline text-primary">{word.word}</h3>
-          <PronunciationButton
-            onClick={() => playAudio(word.word)}
-            isPlaying={isAudioPlaying && playingText === word.word}
-          />
+          <p className="text-lg text-muted-foreground font-light">{word.phonetic}</p>
         </div>
         <p className="text-lg text-muted-foreground">{word.meaning}</p>
         <p className="mt-2 text-sm italic">e.g., "{word.usage}"</p>

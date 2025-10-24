@@ -17,7 +17,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { getChatbotResponse, getImprovedResponse } from "@/app/conversation/actions";
 import { ChatMessage, type Message } from "@/components/conversation/chat-message";
-import { usePronunciation } from "@/hooks/use-pronunciation";
 
 const levels = [
   { value: "beginner", label: "Beginner" },
@@ -45,8 +44,6 @@ export function ChatInterface() {
   const [isRecording, setIsRecording] = useState(false);
   
   const recognitionRef = useRef<any>(null);
-  const { playAudio, isAudioPlaying, playingText } = usePronunciation();
-
 
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -84,7 +81,6 @@ export function ChatInterface() {
         content: result.data.chatbotResponse,
       };
       setMessages((prev) => [...prev, botMessage]);
-      playAudio(result.data.chatbotResponse);
     } else {
       toast({
         variant: "destructive",
@@ -228,8 +224,6 @@ export function ChatInterface() {
               key={message.id} 
               message={message} 
               onImprove={handleImprovementRequest}
-              onPlayAudio={playAudio}
-              isAudioPlaying={isAudioPlaying && playingText === message.content}
             />
           ))}
           {isBotTyping && (

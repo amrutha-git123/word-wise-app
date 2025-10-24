@@ -47,6 +47,7 @@ export function DictionaryClient({ words }: { words: VocabularyWord[] }) {
               <AccordionTrigger className="font-headline text-lg hover:no-underline">
                 <div className="flex items-center gap-4">
                   <span>{word.word}</span>
+                   <p className="text-base text-muted-foreground font-light">{word.phonetic}</p>
                   <Badge variant={getBadgeVariant(word.level)} className="capitalize">
                     {word.level}
                   </Badge>

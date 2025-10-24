@@ -17,14 +17,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CheckCircle, XCircle, Lightbulb } from "lucide-react";
-import { usePronunciation } from "@/hooks/use-pronunciation";
-import { PronunciationButton } from "../common/pronunciation-button";
 
 type Puzzle = {
   scrambled: string;
   original: string;
   meaning: string;
   usage: string;
+  phonetic: string;
 };
 
 type CorrectState = 'correct' | 'incorrect' | 'revealed';
@@ -47,15 +46,15 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
   const [isCorrect, setIsCorrect] = useState<CorrectState | null>(null);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const { playAudio, isAudioPlaying, playingText } = usePronunciation();
 
   useEffect(() => {
     const generatePuzzles = () => {
-      const newPuzzles = words.map(({ word, meaning, usage }) => ({
+      const newPuzzles = words.map(({ word, meaning, usage, phonetic }) => ({
         scrambled: scrambleWord(word),
         original: word,
         meaning,
         usage,
+        phonetic
       }));
       setPuzzles(shuffleArray(newPuzzles));
     };
@@ -167,12 +166,9 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
 
             <Card className="mt-4 max-w-md w-full text-left">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-baseline gap-2">
                   <span>{currentPuzzle.original}</span>
-                   <PronunciationButton
-                    onClick={() => playAudio(currentPuzzle.original)}
-                    isPlaying={isAudioPlaying && playingText === currentPuzzle.original}
-                  />
+                  <span className="text-base text-muted-foreground font-light">{currentPuzzle.phonetic}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
