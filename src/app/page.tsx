@@ -1,4 +1,4 @@
-import { BookOpen, Bot, Gamepad2 } from "lucide-react";
+import { Bot, Gamepad2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { StreakTracker } from "@/components/dashboard/streak-tracker";
@@ -21,13 +21,6 @@ const features = [
     href: "/games",
     icon: Gamepad2,
     image: placeholderImages.find(p => p.id === "feature-games")!,
-  },
-  {
-    title: "Dictionary",
-    description: "Explore our dictionary and enrich your vocabulary.",
-    href: "/dictionary",
-    icon: BookOpen,
-    image: placeholderImages.find(p => p.id === "feature-dictionary")!,
   },
 ];
 

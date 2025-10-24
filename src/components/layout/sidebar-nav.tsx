@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BookOpen,
   Bot,
   Gamepad2,
   Home,
@@ -22,7 +21,6 @@ import { Logo } from "@/components/logo";
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/conversation", label: "Conversation", icon: Bot },
-  { href: "/dictionary", label: "Dictionary", icon: BookOpen },
   { href: "/games", label: "Games", icon: Gamepad2 },
 ];
 
@@ -50,7 +48,7 @@ export function SidebarNav() {
                   tooltip={item.label}
                   asChild
                 >
-                  <span>
+                  <span className="flex items-center gap-2">
                     <item.icon />
                     <span>{item.label}</span>
                   </span>
