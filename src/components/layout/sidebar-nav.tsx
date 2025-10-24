@@ -45,7 +45,7 @@ export function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))}
                   className="font-body"
                   tooltip={item.label}
                   asChild

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrainCircuit, Puzzle } from 'lucide-react';
+import { BrainCircuit, Puzzle, Blocks } from 'lucide-react';
 
 const games = [
     {
@@ -14,6 +14,12 @@ const games = [
         description: "Test your knowledge with multiple-choice questions.",
         href: "/games/quiz",
         icon: Puzzle,
+    },
+    {
+        title: "Word Scramble",
+        description: "Unscramble the letters to find the hidden word.",
+        href: "/games/puzzle",
+        icon: Blocks,
     }
 ]
 
