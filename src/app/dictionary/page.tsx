@@ -1,6 +1,5 @@
 import { DictionaryClient } from "@/components/dictionary/dictionary-client";
 import { Button } from "@/components/ui/button";
-import { vocabulary } from "@/lib/vocabulary";
 import { X } from "lucide-react";
 import Link from "next/link";
 
@@ -23,7 +22,7 @@ export default function DictionaryPage() {
           </Button>
         </Link>
       </header>
-      <DictionaryClient words={vocabulary} />
+      <DictionaryClient />
     </div>
   );
 }
