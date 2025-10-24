@@ -14,7 +14,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { getChatbotResponse, getImprovedResponse } from "@/app/conversation/actions";
+import { getChatbotResponse, getImprovedResponse, getAudio } from "@/app/conversation/actions";
 import { ChatMessage, type Message } from "@/components/conversation/chat-message";
 
 const levels = [
@@ -81,6 +81,7 @@ export function ChatInterface() {
         content: result.data.chatbotResponse,
       };
       setMessages((prev) => [...prev, botMessage]);
+      playAudio(result.data.chatbotResponse);
     } else {
       toast({
         variant: "destructive",
@@ -88,6 +89,29 @@ export function ChatInterface() {
         description: result.error,
       });
       setMessages((prev) => prev.filter(m => m.id !== userMessage.id));
+    }
+  };
+
+  const playAudio = async (text: string) => {
+    try {
+      const result = await getAudio(text);
+      if (result.success && result.data?.media) {
+        const audio = new Audio(result.data.media);
+        audio.play();
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Audio Error',
+          description: result.error,
+        });
+      }
+    } catch (error) {
+      console.error('Error playing audio:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not play pronunciation.',
+      });
     }
   };
   
