@@ -4,39 +4,16 @@
  * @fileOverview Provides feedback and suggestions to users on their responses during conversations with an AI chatbot.
  *
  * - nativeSpeakerSimulation - A function that enhances user's spoken language to sound more like a native speaker.
- * - NativeSpeakerSimulationInput - The input type for the nativeSpeakerSimulation function.
- * - NativeSpeakerSimulationOutput - The return type for the nativeSpeakerSimulation function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {
+  NativeSpeakerSimulationInput,
+  NativeSpeakerSimulationInputSchema,
+  NativeSpeakerSimulationOutput,
+  NativeSpeakerSimulationOutputSchema,
+} from '@/ai/schemas';
 
-const NativeSpeakerSimulationInputSchema = z.object({
-  userResponse: z
-    .string()
-    .describe('The user response that needs improvement for native-like fluency.'),
-  topic: z
-    .string()
-    .describe('The topic of the conversation to provide context for the response.'),
-  language: z.string().describe('The language of the conversation.'),
-});
-export type NativeSpeakerSimulationInput = z.infer<
-  typeof NativeSpeakerSimulationInputSchema
->;
-
-const NativeSpeakerSimulationOutputSchema = z.object({
-  improvedResponse: z
-    .string()
-    .describe('The improved response that sounds more like a native speaker.'),
-  feedback: z
-    .string()
-    .describe(
-      'Feedback and suggestions on word choice, grammar, and pronunciation to sound more native-like.'
-    ),
-});
-export type NativeSpeakerSimulationOutput = z.infer<
-  typeof NativeSpeakerSimulationOutputSchema
->;
 
 export async function nativeSpeakerSimulation(
   input: NativeSpeakerSimulationInput

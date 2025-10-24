@@ -1,6 +1,7 @@
 "use server";
 
-import { dictionaryLookup, DictionaryLookupInput } from "@/ai/flows/dictionary-lookup";
+import { dictionaryLookup } from "@/ai/flows/dictionary-lookup";
+import type { DictionaryLookupInput } from "@/ai/schemas";
 
 export async function getDictionaryInfo(word: string) {
   try {

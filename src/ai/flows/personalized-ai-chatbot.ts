@@ -9,31 +9,16 @@
  * @fileOverview Personalized AI Chatbot for language learning.
  *
  * - `personalizedAIChatbot`: A function that handles the interaction with the AI chatbot.
- * - `PersonalizedAIChatbotInput`: The input type for the personalizedAIChatbot function.
- * - `PersonalizedAIChatbotOutput`: The return type for the personalizedAIChatbot function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {
+  PersonalizedAIChatbotInput,
+  PersonalizedAIChatbotInputSchema,
+  PersonalizedAIChatbotOutput,
+  PersonalizedAIChatbotOutputSchema,
+} from '@/ai/schemas';
 
-const PersonalizedAIChatbotInputSchema = z.object({
-  languageLevel: z.enum([
-    'beginner',
-    'understandable',
-    'conversational',
-    'pro-speaker',
-    'native speaker',
-  ]).describe('The user\u2019s self-assessed language proficiency level.'),
-  topic: z.string().describe('The topic of the conversation.'),
-  userMessage: z.string().describe('The user message to the chatbot.'),
-  language: z.string().describe('The language of the conversation.'),
-});
-export type PersonalizedAIChatbotInput = z.infer<typeof PersonalizedAIChatbotInputSchema>;
-
-const PersonalizedAIChatbotOutputSchema = z.object({
-  chatbotResponse: z.string().describe('The chatbot\u2019s response to the user message.'),
-});
-export type PersonalizedAIChatbotOutput = z.infer<typeof PersonalizedAIChatbotOutputSchema>;
 
 export async function personalizedAIChatbot(input: PersonalizedAIChatbotInput): Promise<PersonalizedAIChatbotOutput> {
   return personalizedAIChatbotFlow(input);

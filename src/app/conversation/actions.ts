@@ -1,7 +1,9 @@
 "use server";
 
-import { personalizedAIChatbot, PersonalizedAIChatbotInput } from "@/ai/flows/personalized-ai-chatbot";
-import { nativeSpeakerSimulation, NativeSpeakerSimulationInput } from "@/ai/flows/native-speaker-simulation";
+import { personalizedAIChatbot } from "@/ai/flows/personalized-ai-chatbot";
+import { nativeSpeakerSimulation } from "@/ai/flows/native-speaker-simulation";
+import type { PersonalizedAIChatbotInput } from "@/ai/schemas";
+import type { NativeSpeakerSimulationInput } from "@/ai/schemas";
 
 export async function getChatbotResponse(input: PersonalizedAIChatbotInput) {
   try {
