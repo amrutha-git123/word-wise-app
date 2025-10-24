@@ -17,8 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CheckCircle, XCircle, Lightbulb } from "lucide-react";
-import { getAudio } from "@/app/conversation/actions";
-import { useToast } from "@/hooks/use-toast";
+import { usePronunciation } from "@/hooks/use-pronunciation";
 import { PronunciationButton } from "../common/pronunciation-button";
 
 type Puzzle = {
@@ -48,9 +47,7 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
   const [isCorrect, setIsCorrect] = useState<CorrectState | null>(null);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const audioRef = useState<HTMLAudioElement | null>(null);
-  const { toast } = useToast();
+  const { playAudio, isAudioPlaying, playingText } = usePronunciation();
 
   useEffect(() => {
     const generatePuzzles = () => {
@@ -67,40 +64,6 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
       generatePuzzles();
     }
   }, [words]);
-
-  const handlePlayAudio = async (text: string) => {
-    if (isAudioPlaying) {
-      return;
-    }
-    setIsAudioPlaying(true);
-    try {
-      const result = await getAudio(text);
-      if (result.success && result.data?.media) {
-        const newAudio = new Audio(result.data.media);
-        audioRef.current = newAudio;
-        newAudio.play();
-        newAudio.onended = () => {
-          setIsAudioPlaying(false);
-          audioRef.current = null;
-        };
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Audio Error',
-          description: result.error,
-        });
-        setIsAudioPlaying(false);
-      }
-    } catch (error) {
-      console.error('Error playing audio:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not play pronunciation.',
-      });
-      setIsAudioPlaying(false);
-    }
-  };
 
   const handleGuess = (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,8 +170,8 @@ export function WordPuzzleGame({ words }: { words: VocabularyWord[] }) {
                 <CardTitle className="flex items-center gap-2">
                   <span>{currentPuzzle.original}</span>
                    <PronunciationButton
-                    onClick={() => handlePlayAudio(currentPuzzle.original)}
-                    isPlaying={isAudioPlaying}
+                    onClick={() => playAudio(currentPuzzle.original)}
+                    isPlaying={isAudioPlaying && playingText === currentPuzzle.original}
                   />
                 </CardTitle>
               </CardHeader>

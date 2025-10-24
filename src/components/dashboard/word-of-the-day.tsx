@@ -1,3 +1,4 @@
+
 'use client';
 
 import { vocabulary, type VocabularyWord } from "@/lib/vocabulary";
@@ -5,8 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lightbulb } from "lucide-react";
 import { PronunciationButton } from "../common/pronunciation-button";
 import { useEffect, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { getAudio } from "@/app/conversation/actions";
+import { usePronunciation } from "@/hooks/use-pronunciation";
 
 function getWordForDay(): VocabularyWord {
   // This ensures the same word is shown for the entire day for all users.
@@ -16,50 +16,13 @@ function getWordForDay(): VocabularyWord {
 
 export function WordOfTheDay() {
   const [word, setWord] = useState<VocabularyWord | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const { toast } = useToast();
-  const audioRef = useState<HTMLAudioElement | null>(null);
+  const { playAudio, isAudioPlaying, playingText } = usePronunciation();
 
   useEffect(() => {
     // This is now safe because we are in a client component.
     const wordForDay = getWordForDay();
     setWord(wordForDay);
   }, []);
-
-  const handlePlay = async (text: string) => {
-    if (isPlaying) {
-      return;
-    }
-
-    setIsPlaying(true);
-    try {
-      const result = await getAudio(text);
-
-      if (result.success && result.data?.media) {
-        const newAudio = new Audio(result.data.media);
-        audioRef.current = newAudio;
-        newAudio.play();
-        newAudio.onended = () => {
-          setIsPlaying(false);
-        };
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: result.error,
-        });
-        setIsPlaying(false);
-      }
-    } catch (error) {
-      console.error('Error playing audio:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not play pronunciation.',
-      });
-      setIsPlaying(false);
-    }
-  };
   
   if (!word) {
     return (
@@ -85,8 +48,8 @@ export function WordOfTheDay() {
         <div className="flex items-center gap-2">
           <h3 className="text-2xl font-bold font-headline text-primary">{word.word}</h3>
           <PronunciationButton
-            onClick={() => handlePlay(word.word)}
-            isPlaying={isPlaying}
+            onClick={() => playAudio(word.word)}
+            isPlaying={isAudioPlaying && playingText === word.word}
           />
         </div>
         <p className="text-lg text-muted-foreground">{word.meaning}</p>

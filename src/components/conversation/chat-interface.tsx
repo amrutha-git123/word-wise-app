@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -14,8 +15,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { getChatbotResponse, getImprovedResponse, getAudio } from "@/app/conversation/actions";
+import { getChatbotResponse, getImprovedResponse } from "@/app/conversation/actions";
 import { ChatMessage, type Message } from "@/components/conversation/chat-message";
+import { usePronunciation } from "@/hooks/use-pronunciation";
 
 const levels = [
   { value: "beginner", label: "Beginner" },
@@ -41,13 +43,13 @@ export function ChatInterface() {
   const [topic, setTopic] = useState(topics[0]);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  
   const recognitionRef = useRef<any>(null);
+  const { playAudio, isAudioPlaying, playingText } = usePronunciation();
 
 
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const viewport = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
@@ -82,7 +84,7 @@ export function ChatInterface() {
         content: result.data.chatbotResponse,
       };
       setMessages((prev) => [...prev, botMessage]);
-      handlePlayAudio(result.data.chatbotResponse);
+      playAudio(result.data.chatbotResponse);
     } else {
       toast({
         variant: "destructive",
@@ -90,44 +92,6 @@ export function ChatInterface() {
         description: result.error,
       });
       setMessages((prev) => prev.filter(m => m.id !== userMessage.id));
-    }
-  };
-
-  const handlePlayAudio = async (text: string) => {
-    if (isAudioPlaying) {
-      audioRef.current?.pause();
-      audioRef.current = null;
-      setIsAudioPlaying(false);
-      return;
-    }
-  
-    setIsAudioPlaying(true);
-    try {
-      const result = await getAudio(text);
-      if (result.success && result.data?.media) {
-        const newAudio = new Audio(result.data.media);
-        audioRef.current = newAudio;
-        newAudio.play();
-        newAudio.onended = () => {
-          setIsAudioPlaying(false);
-          audioRef.current = null;
-        };
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Audio Error',
-          description: result.error,
-        });
-        setIsAudioPlaying(false);
-      }
-    } catch (error) {
-      console.error('Error playing audio:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not play pronunciation.',
-      });
-      setIsAudioPlaying(false);
     }
   };
   
@@ -264,8 +228,8 @@ export function ChatInterface() {
               key={message.id} 
               message={message} 
               onImprove={handleImprovementRequest}
-              onPlayAudio={handlePlayAudio}
-              isAudioPlaying={isAudioPlaying}
+              onPlayAudio={playAudio}
+              isAudioPlaying={isAudioPlaying && playingText === message.content}
             />
           ))}
           {isBotTyping && (
