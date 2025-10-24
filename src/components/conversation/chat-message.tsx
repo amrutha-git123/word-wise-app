@@ -11,6 +11,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { PronunciationButton } from "../common/pronunciation-button";
 
 export type Message = {
   id: number;
@@ -51,7 +52,10 @@ export function ChatMessage({ message, onImprove }: ChatMessageProps) {
             : "bg-muted text-foreground"
         )}
       >
-        <p className="whitespace-pre-wrap">{content}</p>
+        <div className="flex items-center gap-1">
+            <p className="whitespace-pre-wrap">{content}</p>
+            {!isUser && <PronunciationButton text={content} />}
+        </div>
         {isUser && (
             <div className="flex justify-end -mb-1 -mr-1">
                 {improvement ? (

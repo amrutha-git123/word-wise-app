@@ -1,6 +1,7 @@
 import { vocabulary, type VocabularyWord } from "@/lib/vocabulary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lightbulb } from "lucide-react";
+import { PronunciationButton } from "../common/pronunciation-button";
 
 function getWordForDay(): VocabularyWord {
   // This ensures the same word is shown for the entire day for all users.
@@ -18,7 +19,10 @@ export function WordOfTheDay() {
         <Lightbulb className="h-5 w-5 text-accent" />
       </CardHeader>
       <CardContent>
-        <h3 className="text-2xl font-bold font-headline text-primary">{word.word}</h3>
+        <div className="flex items-center gap-2">
+          <h3 className="text-2xl font-bold font-headline text-primary">{word.word}</h3>
+          <PronunciationButton text={word.word} />
+        </div>
         <p className="text-lg text-muted-foreground">{word.meaning}</p>
         <p className="mt-2 text-sm italic">e.g., "{word.usage}"</p>
       </CardContent>

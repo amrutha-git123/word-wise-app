@@ -5,6 +5,7 @@ import { StreakTracker } from "@/components/dashboard/streak-tracker";
 import { WordOfTheDay } from "@/components/dashboard/word-of-the-day";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { placeholderImages } from "@/lib/placeholder-images";
+import { PhraseOfTheDay } from "@/components/dashboard/phrase-of-the-day";
 
 const features = [
   {
@@ -45,6 +46,10 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <StreakTracker />
         <WordOfTheDay />
+      </div>
+
+      <div className="grid grid-cols-1">
+        <PhraseOfTheDay />
       </div>
 
       <section className="space-y-4">

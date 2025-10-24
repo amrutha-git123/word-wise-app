@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Loader2, Bot } from "lucide-react";
+import { Send, Loader2, Bot, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,24 +40,27 @@ export function ChatInterface() {
   const [level, setLevel] = useState(levels[0].value);
   const [topic, setTopic] = useState(topics[0]);
   const [isBotTyping, setIsBotTyping] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<any>(null);
+
 
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // This is a workaround to make the scroll area scroll to the bottom.
-    // The shadcn ScrollArea component doesn't expose the viewport ref directly.
     const viewport = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
     if (viewport) {
       viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
     }
   }, [messages]);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent, messageContent?: string) => {
     e.preventDefault();
-    if (!input.trim() || isBotTyping) return;
+    const currentInput = messageContent || input;
+    if (!currentInput.trim() || isBotTyping) return;
 
-    const userMessage: Message = { id: Date.now(), role: "user", content: input };
+    const userMessage: Message = { id: Date.now(), role: "user", content: currentInput };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsBotTyping(true);
@@ -66,7 +69,7 @@ export function ChatInterface() {
       language,
       languageLevel: level as any,
       topic,
-      userMessage: input,
+      userMessage: currentInput,
     });
 
     setIsBotTyping(false);
@@ -86,6 +89,65 @@ export function ChatInterface() {
       });
       setMessages((prev) => prev.filter(m => m.id !== userMessage.id));
     }
+  };
+  
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+    } else {
+      startRecognition();
+    }
+  };
+  
+  const startRecognition = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({
+        variant: 'destructive',
+        title: 'Browser not supported',
+        description: 'Speech recognition is not supported in this browser.',
+      });
+      return;
+    }
+  
+    recognitionRef.current = new SpeechRecognition();
+    recognitionRef.current.continuous = true;
+    recognitionRef.current.interimResults = true;
+    recognitionRef.current.lang = 'en-US'; // This can be made dynamic
+  
+    recognitionRef.current.onstart = () => {
+      setIsRecording(true);
+    };
+  
+    recognitionRef.current.onend = () => {
+      setIsRecording(false);
+    };
+  
+    recognitionRef.current.onresult = (event: any) => {
+      let finalTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+      }
+      if (finalTranscript) {
+        // Using a form event-like structure to pass to handleSendMessage
+        handleSendMessage({ preventDefault: () => {} } as React.FormEvent, finalTranscript);
+      }
+    };
+    
+    recognitionRef.current.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
+      toast({
+        variant: 'destructive',
+        title: 'Recognition Error',
+        description: event.error,
+      });
+      setIsRecording(false);
+    };
+  
+    recognitionRef.current.start();
   };
 
   const handleImprovementRequest = async (messageToImprove: string) => {
@@ -178,7 +240,7 @@ export function ChatInterface() {
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your message..."
+            placeholder="Type your message or use the mic..."
             className="flex-1 resize-none"
             rows={1}
             onKeyDown={(e) => {
@@ -192,8 +254,17 @@ export function ChatInterface() {
           <Button type="submit" size="icon" disabled={!input.trim() || isBotTyping}>
             <Send className="w-5 h-5" />
           </Button>
+          <Button type="button" size="icon" variant={isRecording ? "destructive" : "outline"} onClick={handleToggleRecording} disabled={isBotTyping}>
+            {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+          </Button>
         </form>
       </div>
     </div>
   );
+}
+declare global {
+  interface Window {
+    SpeechRecognition: any;
+    webkitSpeechRecognition: any;
+  }
 }
